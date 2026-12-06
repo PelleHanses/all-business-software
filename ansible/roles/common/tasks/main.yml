@@ -1,75 +1,72 @@
-# tasks file for common
 ---
 - name: Update apt cache
-  apt:
-    update_cache: yes
-  become: yes
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
 
-- name: Install common packages
-  apt:
-    name:
-      - curl
-      - wget
-      - git
-      - vim
-      - htop
-      - net-tools
-      - unzip
-      - software-properties-common
-      - docker.io
-      - docker-compose-plugin
+- name: Install common packages and Docker Compose
+  ansible.builtin.apt:
+    name: "{{ common_packages + docker_packages }}"
     state: present
-  become: yes
+  become: true
 
-- name: Ensure Docker is running
-  service:
+- name: Ensure the Ansible administration account has an interactive login shell
+  ansible.builtin.user:
+    name: "{{ common_admin_user }}"
+    shell: "{{ common_admin_shell }}"
+    create_home: true
+    state: present
+  become: true
+
+- name: Add the Ansible account to the Docker group
+  ansible.builtin.user:
+    name: "{{ common_admin_user }}"
+    groups: docker
+    append: true
+  become: true
+
+- name: Refresh SSH connection to apply Docker group membership
+  ansible.builtin.meta: reset_connection
+
+- name: Ensure Docker is running and enabled at boot
+  ansible.builtin.service:
     name: docker
     state: started
-    enabled: yes
-  become: yes
+    enabled: true
+  become: true
 
 - name: Set timezone
-  timezone:
+  community.general.timezone:
     name: "{{ common_timezone }}"
-  become: yes
+  become: true
 
-- name: Set locale
-  locale_gen:
+- name: Generate locale
+  community.general.locale_gen:
     name: "{{ common_locale }}"
     state: present
-  become: yes
+  become: true
 
-- name: Create compose directory
-  file:
+- name: Create application root directory
+  ansible.builtin.file:
     path: "{{ compose_dir }}"
     state: directory
-    mode: '0755'
-  become: yes
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
 
-- name: Create service directories
-  file:
+- name: Create application directories owned by the Ansible account
+  ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: '0755'
-  become: yes
+    owner: "{{ docker_compose_owner }}"
+    group: "{{ docker_compose_group }}"
+    mode: "0750"
   loop:
-    - "{{ caddy_config_dir }}"
-    - "{{ authentik_config_dir }}"
-    - "{{ monitoring_config_dir }}"
-    - "{{ alloy_config_dir }}"
-
-- name: Deploy Alloy docker-compose.yml
-  template:
-    src: alloy-docker-compose.yml.j2
-    dest: "{{ alloy_config_dir }}/docker-compose.yml"
-    mode: '0644'
-  when: alloy_enabled
-  notify: Restart Alloy
-
-- name: Deploy Alloy config
-  template:
-    src: alloy.yml.j2
-    dest: "{{ alloy_config_file }}"
-    mode: '0644'
-  when: alloy_enabled
-  notify: Restart Alloy
+    - "{{ compose_dir }}/alloy"
+    - "{{ compose_dir }}/caddy"
+    - "{{ compose_dir }}/authentik"
+    - "{{ compose_dir }}/monitoring"
+    - "{{ compose_dir }}/nextcloud-aio"
+  become: true

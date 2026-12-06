@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+version: 1
+metadata:
+  name: mittbolag-organization
+  labels:
+    blueprints.goauthentik.io/description: "Brand, groups and initial users for mittbolag.se"
+
+entries:
+  - model: authentik_brands.brand
+    identifiers:
+      domain: mittbolag.se
+    attrs:
+      branding_title: Mittbolag
+      default: false
+
+  - model: authentik_core.user
+    id: allan-user
+    identifiers:
+      username: allan@mittbolag.se
+    attrs:
+      name: Allan Allansson
+      email: allan@mittbolag.se
+      is_active: true
+      attributes:
+        phone_number: "07012234567"
+
+  - model: authentik_core.user
+    id: olle-user
+    identifiers:
+      username: olsson@mittbolag.se
+    attrs:
+      name: Olle Ollsson
+      email: olsson@mittbolag.se
+      is_active: true
+      attributes:
+        phone_number: "07054435345"
+
+  - model: authentik_core.user
+    id: greta-user
+    identifiers:
+      username: greta@mittbolag.se
+    attrs:
+      name: Greta Gretadotter
+      email: greta@mittbolag.se
+      is_active: true
+      attributes:
+        phone_number: "0734234234"
+
+  - model: authentik_core.group
+    identifiers:
+      name: users
+    attrs:
+      is_superuser: false
+      users:
+        - !KeyOf allan-user
+        - !KeyOf olle-user
+        - !KeyOf greta-user
+
+  - model: authentik_core.group
+    identifiers:
+      name: osd
+    attrs:
+      is_superuser: false
+      users:
+        - !Find [authentik_core.user, [username, "allan@mittbolag.se"]]
+        - !Find [authentik_core.user, [username, "olsson@mittbolag.se"]]
+        - !Find [authentik_core.user, [username, "greta@mittbolag.se"]]
+
+  - model: authentik_core.group
+    identifiers:
+      name: styrelsen
+    attrs:
+      is_superuser: false
+      users:
+        - !Find [authentik_core.user, [username, "allan@mittbolag.se"]]
+        - !Find [authentik_core.user, [username, "greta@mittbolag.se"]]

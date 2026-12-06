@@ -344,6 +344,154 @@ vault.{{ domain }} {
 }
 ```
 
+## Roll: unbound (Docker + lokalzoner + vidarebefordran)
+
+Svarar med definierade records, allt annat vidarebefordras till extern DNS (`unbound_forwarder`, t.ex. 192.168.192.2). Zonerna körs som `transparent` så okända namn *inom* zonerna fortfarande vidarebefordras. DNS kan inte ligga bakom Caddy – port 53 publiceras direkt på värdens interna IP.
+
+### roles/unbound/defaults/main.yml
+
+```yaml
+unbound_image: mvance/unbound:latest   # Renovate bumpar
+
+# Extern DNS som allt okänt skickas till
+unbound_forwarder: 192.168.192.2
+
+# Nät som får fråga DNS:en
+unbound_allowed_nets:
+  - 127.0.0.0/8
+  - 192.168.192.0/24
+
+# Zoner med interna records. MX pekar på mail.kullgarden.se
+# enligt beslut ("mail ska gå till mail.kullgarden.se").
+unbound_zones:
+  - name: kullgarden.se
+    records:
+      - { name: proxy02, type: A, value: "192.168.192.3" }
+      - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: mail, type: A, value: "192.168.192.114" }
+    mx: { priority: 10, host: "mail.kullgarden.se." }
+
+  - name: kropp.website
+    records:
+      - { name: ingo, type: CNAME, value: "proxy02.kullgarden.se." }
+    mx: { priority: 10, host: "mail.kullgarden.se." }
+
+  - name: anglok.org
+    records:
+      - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
+    mx: { priority: 10, host: "mail.kullgarden.se." }
+```
+
+### roles/unbound/tasks/main.yml
+
+```yaml
+- name: Katalogstruktur
+  ansible.builtin.file:
+    path: "{{ docker_compose_dir }}/unbound"
+    state: directory
+    mode: "0750"
+
+- name: Validera att alla CNAME-mål har en A-post
+  ansible.builtin.assert:
+    that:
+      - proxy02_kullgarden_a | length > 0
+  vars:
+    proxy02_kullgarden_a: >-
+      {{ unbound_zones
+         | selectattr('name', 'equalto', 'kullgarden.se')
+         | map(attribute='records') | flatten
+         | selectattr('name', 'equalto', 'proxy02')
+         | selectattr('type', 'equalto', 'A') | list }}
+
+- name: Compose-fil
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ docker_compose_dir }}/unbound/compose.yml"
+    mode: "0600"
+  notify: Starta om unbound
+
+- name: Unbound-konfiguration
+  ansible.builtin.template:
+    src: unbound.conf.j2
+    dest: "{{ docker_compose_dir }}/unbound/unbound.conf"
+    mode: "0640"
+  notify: Starta om unbound
+
+- name: Kontrollera konfigurationen
+  ansible.builtin.command:
+    cmd: docker compose run --rm unbound unbound-checkconf /opt/unbound/etc/unbound/unbound.conf
+    chdir: "{{ docker_compose_dir }}/unbound"
+  changed_when: false
+```
+
+### roles/unbound/handlers/main.yml
+
+```yaml
+- name: Starta om unbound
+  ansible.builtin.command:
+    cmd: docker compose up -d --force-recreate
+    chdir: "{{ docker_compose_dir }}/unbound"
+  changed_when: true
+```
+
+### roles/unbound/templates/compose.yml.j2
+
+```jinja
+services:
+  unbound:
+    image: {{ unbound_image }}
+    restart: {{ docker_compose_restart_policy | default('unless-stopped') }}
+    volumes:
+      - ./unbound.conf:/opt/unbound/etc/unbound/unbound.conf:ro
+    ports:
+      - "{{ service_bind_address | default(ansible_host) }}:53:53/udp"
+      - "{{ service_bind_address | default(ansible_host) }}:53:53/tcp"
+```
+
+### roles/unbound/templates/unbound.conf.j2
+
+```jinja
+server:
+    interface: 0.0.0.0
+    port: 53
+    verbosity: 1
+    do-ip4: yes
+    do-ip6: no
+    do-udp: yes
+    do-tcp: yes
+    cache-size: 64m
+    prefetch: yes
+{% for net in unbound_allowed_nets %}
+    access-control: {{ net }} allow
+{% endfor %}
+    access-control: 0.0.0.0/0 refuse
+
+# Lokala zoner: transparent = definierade records svaras lokalt,
+# övriga namn i domänen skickas vidare till forwardern.
+{% for zone in unbound_zones %}
+local-zone: "{{ zone.name }}." transparent
+{% for r in zone.records %}
+local-data: "{{ r.name }}.{{ zone.name }}. IN {{ r.type }} {{ r.value }}"
+{% endfor %}
+{% if zone.mx is defined %}
+local-data: "{{ zone.name }}. IN MX {{ zone.mx.priority }} {{ zone.mx.host }}"
+{% endif %}
+{% endfor %}
+
+forward-zone:
+    name: "."
+    forward-addr: {{ unbound_forwarder }}
+```
+
+Spelade test efter drift:
+
+```bash
+dig @<dns-värd> proxy02.kullgarden.se          # 192.168.192.3 (lokal)
+dig @<dns-värd> files.kullgarden.se            # CNAME -> 192.168.192.3
+dig @<dns-värd> mistral.ai                     # vidarebefordras till 192.168.192.2
+dig @<dns-värd> kullgarden.se MX               # 10 mail.kullgarden.se
+```
+
 ## Arbetsgång
 
 1. `common` + `caddy` + `vaultwarden` först – verifiera fragment-/vault-mönstret.

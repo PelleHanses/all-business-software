@@ -1,0 +1,30 @@
+server:
+    interface: 0.0.0.0
+    port: 53
+    verbosity: 1
+    do-ip4: yes
+    do-ip6: no
+    do-udp: yes
+    do-tcp: yes
+    cache-size: 64m
+    prefetch: yes
+{% for net in unbound_allowed_nets %}
+    access-control: {{ net }} allow
+{% endfor %}
+    access-control: 0.0.0.0/0 refuse
+
+# Lokala zoner: transparent = definierade records svaras lokalt,
+# övriga namn i domänen skickas vidare till forwardern.
+{% for zone in unbound_zones %}
+local-zone: "{{ zone.name }}." transparent
+{% for r in zone.records %}
+local-data: "{{ r.name }}.{{ zone.name }}. IN {{ r.type }} {{ r.value }}"
+{% endfor %}
+{% if zone.mx is defined %}
+local-data: "{{ zone.name }}. IN MX {{ zone.mx.priority }} {{ zone.mx.host }}"
+{% endif %}
+{% endfor %}
+
+forward-zone:
+    name: "."
+    forward-addr: {{ unbound_forwarder }}

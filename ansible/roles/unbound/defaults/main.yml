@@ -1,0 +1,29 @@
+unbound_image: mvance/unbound:latest   # Renovate bumpar
+
+# Extern DNS som allt okänt skickas till
+unbound_forwarder: 192.168.192.2
+
+# Nät som får fråga DNS:en
+unbound_allowed_nets:
+  - 127.0.0.0/8
+  - 192.168.192.0/24
+
+# Zoner med interna records. MX pekar på mail.kullgarden.se
+# enligt beslut ("mail ska gå till mail.kullgarden.se").
+unbound_zones:
+  - name: kullgarden.se
+    records:
+      - { name: proxy02, type: A, value: "192.168.192.3" }
+      - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: mail, type: A, value: "192.168.192.114" }
+    mx: { priority: 10, host: "mail.kullgarden.se." }
+
+  - name: kropp.website
+    records:
+      - { name: ingo, type: CNAME, value: "proxy02.kullgarden.se." }
+    mx: { priority: 10, host: "mail.kullgarden.se." }
+
+  - name: anglok.org
+    records:
+      - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
+    mx: { priority: 10, host: "mail.kullgarden.se." }

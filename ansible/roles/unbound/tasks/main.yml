@@ -1,0 +1,38 @@
+---
+- name: Katalogstruktur
+  ansible.builtin.file:
+    path: "{{ docker_compose_dir }}/unbound"
+    state: directory
+    mode: "0750"
+
+- name: Validera att alla CNAME-mål har en A-post
+  ansible.builtin.assert:
+    that:
+      - proxy02_kullgarden_a | length > 0
+  vars:
+    proxy02_kullgarden_a: >-
+      {{ unbound_zones
+         | selectattr('name', 'equalto', 'kullgarden.se')
+         | map(attribute='records') | flatten
+         | selectattr('name', 'equalto', 'proxy02')
+         | selectattr('type', 'equalto', 'A') | list }}
+
+- name: Compose-fil
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ docker_compose_dir }}/unbound/compose.yml"
+    mode: "0600"
+  notify: Starta om unbound
+
+- name: Unbound-konfiguration
+  ansible.builtin.template:
+    src: unbound.conf.j2
+    dest: "{{ docker_compose_dir }}/unbound/unbound.conf"
+    mode: "0640"
+  notify: Starta om unbound
+
+- name: Kontrollera konfigurationen
+  ansible.builtin.command:
+    cmd: docker compose run --rm unbound unbound-checkconf /opt/unbound/etc/unbound/unbound.conf
+    chdir: "{{ docker_compose_dir }}/unbound"
+  changed_when: false
