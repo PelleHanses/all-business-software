@@ -6,7 +6,8 @@ server:
     do-ip6: no
     do-udp: yes
     do-tcp: yes
-    cache-size: 64m
+    msg-cache-size: 64m
+    rrset-cache-size: 128m
     prefetch: yes
 {% for net in unbound_allowed_nets %}
     access-control: {{ net }} allow
