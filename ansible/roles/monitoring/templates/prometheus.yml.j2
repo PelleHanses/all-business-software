@@ -10,7 +10,6 @@ scrape_configs:
   - job_name: node
     static_configs:
       - targets:
-{% set exporter_hosts = groups.get('docker_hosts', []) | map('extract', hostvars) | unique(attribute='ansible_host') | list %}
-{% for target_host in exporter_hosts %}
+{% for target_host in groups.get('docker_physical_hosts', []) | map('extract', hostvars) %}
           - "{{ target_host.ansible_host }}:9100"
 {% endfor %}
