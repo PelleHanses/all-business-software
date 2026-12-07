@@ -4,11 +4,15 @@
     path: "{{ docker_compose_dir }}/unbound"
     state: directory
     mode: "0750"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
 
 - name: Validera att alla CNAME-mål har en A-post
   ansible.builtin.assert:
     that:
       - proxy02_kullgarden_a | length > 0
+  become_user: "{{ ansible_user }}"
   vars:
     proxy02_kullgarden_a: >-
       {{ unbound_zones
@@ -22,6 +26,9 @@
     src: compose.yml.j2
     dest: "{{ docker_compose_dir }}/unbound/compose.yml"
     mode: "0600"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
   notify: Starta om unbound
 
 - name: Unbound-konfiguration
@@ -29,6 +36,8 @@
     src: unbound.conf.j2
     dest: "{{ docker_compose_dir }}/unbound/unbound.conf"
     mode: "0640"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
   notify: Starta om unbound
 
 - name: Kontrollera konfigurationen
@@ -36,3 +45,4 @@
     cmd: docker compose run --rm unbound unbound-checkconf /opt/unbound/etc/unbound/unbound.conf
     chdir: "{{ docker_compose_dir }}/unbound"
   changed_when: false
+  become_user: "{{ ansible_user }}"

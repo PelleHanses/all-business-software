@@ -11,10 +11,11 @@ alloy_image_version: "1.21.3"
 # Host configuration
 common_timezone: "Europe/Stockholm"
 common_locale: "sv_SE.UTF-8"
-remote_user: "jep"
+ansible_user: "jep"
 
 # Compose projects are local to each Docker host.
 compose_dir: "/opt"
+docker_compose_dir: "/opt"
 docker_compose_restart_policy: "unless-stopped"
 
 # Resolve the Caddy host from inventory rather than relying on its hostname.
