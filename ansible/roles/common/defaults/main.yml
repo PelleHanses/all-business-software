@@ -14,9 +14,12 @@ common_packages:
   - unzip
   - locales
   - acl
-docker_packages:
-  - docker.io
-  - docker-compose-v2
+common_docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
 docker_compose_owner: "{{ ansible_user | default('ansible') }}"
 docker_compose_group: "{{ ansible_user | default('ansible') }}"
 docker_compose_restart_policy: unless-stopped

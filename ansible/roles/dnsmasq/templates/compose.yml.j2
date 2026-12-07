@@ -1,0 +1,21 @@
+
+services:
+  dnsmasq:
+    image: {{ dnsmasq_image }}
+    container_name: dhcp_dnsmasq
+    restart: {{ docker_compose_restart_policy | default('unless-stopped') }}
+
+    # DHCP behöver direkt tillgång till värdens nätverksinterface.
+    network_mode: host
+
+    # Kör som root i containern för DHCP och lease-filen.
+    user: "0:0"
+
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+    volumes:
+      - ./dnsmasq.conf:/etc/dnsmasq.conf:ro
+      - ./leases:/var/lib/misc
+

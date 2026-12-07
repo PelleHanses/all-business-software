@@ -1,0 +1,57 @@
+---
+- name: Uppdatera APT:s paketlistor
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 0
+    lock_timeout: 300
+
+- name: Uppgradera installerade paket
+  ansible.builtin.apt:
+    upgrade: dist
+    force_apt_get: true
+    lock_timeout: 300
+
+- name: Ta bort överblivna paket
+  ansible.builtin.apt:
+    autoremove: true
+    lock_timeout: 300
+
+- name: Kontrollera om omstart behövs
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: ubuntu_reboot_required
+
+- name: Informera om eventuell omstart
+  ansible.builtin.debug:
+    msg: >-
+      {% if ubuntu_reboot_required.stat.exists %}
+      OMSTART BEHÖVS på {{ inventory_hostname }}.
+      Versionsuppgraderingen hoppas över.
+      {% else %}
+      Ingen omstart behövs på {{ inventory_hostname }}.
+      {% endif %}
+
+- name: Installera verktyg för versionsuppgradering
+  ansible.builtin.apt:
+    name: ubuntu-release-upgrader-core
+    state: present
+    lock_timeout: 300
+  when: ubuntu_run_release_upgrade | bool
+
+- name: Kontrollera om en ny Ubuntu-version finns
+  ansible.builtin.command:
+    cmd: do-release-upgrade --check-dist-upgrade-only
+  register: release_upgrade_check
+  changed_when: false
+  failed_when: release_upgrade_check.rc not in [0, 1]
+  when:
+    - ubuntu_run_release_upgrade | bool
+    - not ubuntu_reboot_required.stat.exists
+
+- name: Starta versionsuppgradering
+  ansible.builtin.command:
+    cmd: do-release-upgrade -f DistUpgradeViewNonInteractive
+  when:
+    - ubuntu_run_release_upgrade | bool
+    - not ubuntu_reboot_required.stat.exists
+    - release_upgrade_check.rc == 0

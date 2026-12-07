@@ -1,0 +1,3 @@
+---
+# Versionsuppgradering är avstängd som standard.
+ubuntu_run_release_upgrade: false

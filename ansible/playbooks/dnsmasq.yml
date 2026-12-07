@@ -1,10 +1,15 @@
 ---
-- name: Deploy internal DNS and optional DHCP with dnsmasq in Docker
+- name: Installera DHCP med dnsmasq
   hosts: dnsmasq
-  become: false
+
   pre_tasks:
-    - ansible.builtin.include_tasks: pre_tasks/log_who_started_playbook.yml
-    - ansible.builtin.include_tasks: pre_tasks/verify_limit_arg.yml
+    - name: Logga vem som startade playbooken
+      ansible.builtin.include_tasks: pre_tasks/log_who_started_playbook.yml
+
+    - name: Kontrollera limit-argument
+      ansible.builtin.include_tasks: pre_tasks/verify_limit_arg.yml
+
   roles:
     - common
     - dnsmasq
+
