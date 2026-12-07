@@ -8,7 +8,6 @@ monitoring_restart_policy: "{{ docker_compose_restart_policy }}"
 monitoring_bind_address: "{{ service_bind_address }}"
 grafana_admin_user: "admin"
 # Define this in Ansible Vault; no fallback/default password is provided.
-prometheus_node_exporter_targets: []
 monitoring_caddy_enabled: false
 grafana_caddy_hostname: "grafana.example.com"
 grafana_caddy_upstream: "{{ hostvars[groups['monitoring'] | first].ansible_host }}:3000"
