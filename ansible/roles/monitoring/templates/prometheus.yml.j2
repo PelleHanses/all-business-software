@@ -7,11 +7,10 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-{% if prometheus_node_exporter_targets | length > 0 %}
   - job_name: node
     static_configs:
       - targets:
-{% for target in prometheus_node_exporter_targets %}
-          - "{{ target }}"
+{% set exporter_hosts = groups.get('docker_hosts', []) | map('extract', hostvars) | unique(attribute='ansible_host') | list %}
+{% for target_host in exporter_hosts %}
+          - "{{ target_host.ansible_host }}:9100"
 {% endfor %}
-{% endif %}
