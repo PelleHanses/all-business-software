@@ -1,0 +1,14 @@
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:{{ node_exporter_image_version }}
+    container_name: node-exporter
+    restart: {{ node_exporter_restart_policy }}
+    network_mode: host
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --web.listen-address={{ node_exporter_listen_address }}:{{ node_exporter_port }}
+    volumes:
+      - /:/host:ro,rslave
