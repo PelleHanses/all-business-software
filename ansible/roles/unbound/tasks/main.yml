@@ -46,3 +46,20 @@
     chdir: "{{ docker_compose_dir }}/unbound"
   changed_when: false
   become_user: "{{ ansible_user }}"
+
+- name: Bestäm test-zon ur zonlistan
+  ansible.builtin.set_fact:
+    unbound_check_zone: "{{ unbound_zones | first }}"
+
+- name: Bestäm test-post (första A-posten i test-zonen)
+  ansible.builtin.set_fact:
+    unbound_check_record: >-
+      {{ unbound_check_zone.records
+         | selectattr('type', 'equalto', 'A') | first }}
+
+- name: Verifiera att Unbound svarar
+  ansible.builtin.command:
+    cmd: "dig @{{ service_bind_address | default(ansible_host) }} {{ unbound_check_record.name }}.{{ unbound_check_zone.name }}. +short"
+  changed_when: false
+  register: dns_check
+  failed_when: "unbound_check_record.value not in dns_check.stdout"

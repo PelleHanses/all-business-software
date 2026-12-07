@@ -3,3 +3,4 @@
     cmd: docker compose up -d --force-recreate
     chdir: "{{ docker_compose_dir }}/unbound"
   changed_when: true
+  throttle: 1

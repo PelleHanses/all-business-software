@@ -6,5 +6,7 @@ services:
     volumes:
       - ./unbound.conf:/opt/unbound/etc/unbound/unbound.conf:ro
     ports:
+      - "127.0.0.1:53:53/udp"
+      - "127.0.0.1:53:53/tcp"
       - "{{ service_bind_address | default(ansible_host) }}:53:53/udp"
       - "{{ service_bind_address | default(ansible_host) }}:53:53/tcp"
