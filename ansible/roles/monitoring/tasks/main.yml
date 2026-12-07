@@ -26,6 +26,9 @@
     - loki
     - prometheus/data
     - grafana/data
+    - grafana/provisioning/datasources
+    - grafana/provisioning/dashboards
+    - grafana/dashboards
     - loki/data
 
 - name: Grant monitoring container UIDs access to persistent data directories
@@ -45,6 +48,33 @@
   ansible.builtin.template:
     src: prometheus.yml.j2
     dest: "{{ monitoring_config_dir }}/prometheus/prometheus.yml"
+    owner: "{{ docker_compose_owner }}"
+    group: "{{ docker_compose_group }}"
+    mode: "0640"
+  notify: Restart Monitoring
+
+- name: Deploy Grafana Prometheus datasource provisioning
+  ansible.builtin.template:
+    src: grafana-datasource.yml.j2
+    dest: "{{ monitoring_config_dir }}/grafana/provisioning/datasources/prometheus.yml"
+    owner: "{{ docker_compose_owner }}"
+    group: "{{ docker_compose_group }}"
+    mode: "0640"
+  notify: Restart Monitoring
+
+- name: Deploy Grafana dashboard provider
+  ansible.builtin.template:
+    src: grafana-dashboard-provider.yml.j2
+    dest: "{{ monitoring_config_dir }}/grafana/provisioning/dashboards/ansible.yml"
+    owner: "{{ docker_compose_owner }}"
+    group: "{{ docker_compose_group }}"
+    mode: "0640"
+  notify: Restart Monitoring
+
+- name: Deploy infrastructure dashboard
+  ansible.builtin.copy:
+    src: dashboards/server-overview.json
+    dest: "{{ monitoring_config_dir }}/grafana/dashboards/server-overview.json"
     owner: "{{ docker_compose_owner }}"
     group: "{{ docker_compose_group }}"
     mode: "0640"
