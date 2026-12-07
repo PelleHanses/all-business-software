@@ -1,0 +1,15 @@
+---
+- name: Kontrollera om sudo.ws finns
+  ansible.builtin.stat:
+    path: /usr/bin/sudo.ws
+  register: sudo_ws_check
+  become: false
+
+- name: Välj sudo för become
+  ansible.builtin.set_fact:
+    ansible_become_exe: >-
+      {{ '/usr/bin/sudo.ws'
+         if ansible_distribution == 'Ubuntu'
+         and ansible_distribution_version is version('25', '>=')
+         and sudo_ws_check.stat.exists
+         else 'sudo' }}
