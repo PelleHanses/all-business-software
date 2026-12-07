@@ -1,11 +1,17 @@
 ---
 - name: Upgrade all Ubuntu Docker hosts
-  hosts: docker_hosts
+  hosts: docker_physical_hosts
+  gather_facts: false
   become: true
   serial: 1
   pre_tasks:
+    - name: Gather facts without privilege escalation
+      ansible.builtin.setup:
+      become: false
+
     - ansible.builtin.include_tasks: pre_tasks/sudo_version.yml
       become: false
+
     - ansible.builtin.include_tasks: pre_tasks/log_who_started_playbook.yml
       become: false
   roles:
@@ -13,10 +19,9 @@
   tags:
     - upgrade
 
-- name: Prepare all Docker hosts
-  hosts: docker_hosts
+- name: Prepare all physical Docker hosts
+  hosts: docker_physical_hosts
   become: false
-  serial: 1
   pre_tasks:
     - ansible.builtin.include_tasks: pre_tasks/sudo_version.yml
   roles:
@@ -59,9 +64,13 @@
 
 - name: Deploy Unbound DNS
   hosts: unbound
+  gather_facts: false
   become: true
-  serial: 1
   pre_tasks:
+    - name: Gather facts without privilege escalation
+      ansible.builtin.setup:
+      become: false
+
     - ansible.builtin.include_tasks: pre_tasks/sudo_version.yml
       become: false
   roles:
@@ -72,7 +81,6 @@
 - name: Deploy dnsmasq DHCP
   hosts: dnsmasq
   become: false
-  serial: 1
   pre_tasks:
     - ansible.builtin.include_tasks: pre_tasks/sudo_version.yml
   roles:
