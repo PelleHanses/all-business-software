@@ -48,9 +48,3 @@ grafana_caddy_upstream: "{{ hostvars[groups['monitoring'] | first].ansible_host 
 # Explicit Prometheus node_exporter targets.
 prometheus_node_exporter_targets: []
 
-# Ubuntu 25 och senare använder sudo-rs.
-ansible_become_exe: >-
-  {{ '/usr/bin/sudo.ws'
-     if ansible_distribution == 'Ubuntu'
-     and ansible_distribution_version is version('25', '>=')
-     else 'sudo' }}
