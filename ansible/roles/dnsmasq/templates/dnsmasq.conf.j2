@@ -11,7 +11,6 @@ bind-interfaces
 dhcp-range={{ dnsmasq_dhcp_start }},{{ dnsmasq_dhcp_end }},{{ dnsmasq_netmask }},{{ dnsmasq_lease_time }}
 
 # Gemensamma DHCP-inställningar
-dhcp-option=option:subnet-mask,{{ dnsmasq_netmask }}
 dhcp-option=option:router,{{ dnsmasq_gateway }}
 dhcp-option=option:dns-server,{{ dnsmasq_dns_servers | join(',') }}
 dhcp-option=option:domain-name,{{ dnsmasq_domain }}
@@ -25,9 +24,5 @@ log-facility=-
 
 # DHCP-reservationer
 {% for host in dnsmasq_reservations %}
-dhcp-host={{ host.mac }},set:{{ host.name }},{{ host.ip }},{{ host.name }}{% if host.lease_time is defined %},{{ host.lease_time }}{% endif %}
-{% if host.dns_servers is defined %}
-dhcp-option=tag:{{ host.name }},option:dns-server,{{ host.dns_servers | join(',') }}
-{% endif %}
+dhcp-host={{ host.mac }},set:{{ host.name }},{{ host.ip }},{{ host.name }}{% if host.lease_time is defined %},{{ host.lease_time }}{% endif %}{{ '\n' }}{% if host.dns_servers is defined %}dhcp-option=tag:{{ host.name }},option:dns-server,{{ host.dns_servers | join(',') }}{{ '\n' }}{% endif %}
 {% endfor %}
-
