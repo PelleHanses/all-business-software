@@ -15,7 +15,25 @@ unbound_zones:
     records:
       - { name: proxy02, type: A, value: "192.168.192.3" }
       - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: meet, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: office, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: aiimage, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: ai, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: aiintern, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: aitoolkit, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: foto, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: git, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: login, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: logingui, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: monitor, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: monitoring, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: plugga, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: prox, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: skiss, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: stream, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: webmail, type: CNAME, value: "proxy02.kullgarden.se." }
       - { name: mail, type: A, value: "192.168.192.114" }
+      - { name: system01, type: A, value: "192.168.192.3" }
     mx: { priority: 10, host: "mail.kullgarden.se." }
 
   - name: kropp.website
@@ -26,4 +44,9 @@ unbound_zones:
   - name: anglok.org
     records:
       - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
+    mx: { priority: 10, host: "mail.kullgarden.se." }
+
+  - name: rolleberg.se
+    records:
+      - { name: files, type: CNAME, value: "proxy02-kullgarden.se." }
     mx: { priority: 10, host: "mail.kullgarden.se." }
