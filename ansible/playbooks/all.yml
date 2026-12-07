@@ -4,30 +4,34 @@
   gather_facts: false
   become: true
   serial: 1
+
   pre_tasks:
-    - name: Gather facts without privilege escalation
-      ansible.builtin.setup:
-      become: false
-
-    - ansible.builtin.include_tasks: pre_tasks/sudo_version.yml
-      become: false
-
+    - ansible.builtin.include_tasks: pre_tasks/initialize_host.yml
     - ansible.builtin.include_tasks: pre_tasks/log_who_started_playbook.yml
       become: false
+
   roles:
     - ubuntu_update
+
   tags:
     - upgrade
 
 - name: Prepare all physical Docker hosts
   hosts: docker_physical_hosts
-  become: false
+  gather_facts: false
+  become: true
+  serial: 1
+
   pre_tasks:
-    - ansible.builtin.include_tasks: pre_tasks/sudo_version.yml
+    - ansible.builtin.include_tasks: pre_tasks/initialize_host.yml
+    - ansible.builtin.include_tasks: pre_tasks/log_who_started_playbook.yml
+      become: false
+
   roles:
     - common
     - alloy
     - node_exporter
+
   tags:
     - baseline
     - monitoring

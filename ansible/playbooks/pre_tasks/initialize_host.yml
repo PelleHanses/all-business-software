@@ -1,0 +1,13 @@
+---
+- name: Gather facts without privilege escalation
+  ansible.builtin.setup:
+  become: false
+
+- name: Select sudo executable
+  ansible.builtin.set_fact:
+    ansible_become_exe: >-
+      {{ '/usr/bin/sudo.ws'
+         if ansible_facts.distribution == 'Ubuntu'
+         and ansible_facts.distribution_major_version | int >= 25
+         else '/usr/bin/sudo' }}
+  become: false

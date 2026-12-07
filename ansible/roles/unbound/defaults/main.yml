@@ -48,5 +48,5 @@ unbound_zones:
 
   - name: rolleberg.se
     records:
-      - { name: files, type: CNAME, value: "proxy02-kullgarden.se." }
+      - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
     mx: { priority: 10, host: "mail.kullgarden.se." }
