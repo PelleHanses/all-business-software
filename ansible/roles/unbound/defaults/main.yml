@@ -32,6 +32,7 @@ unbound_zones:
       - { name: skiss, type: CNAME, value: "proxy02.kullgarden.se." }
       - { name: stream, type: CNAME, value: "proxy02.kullgarden.se." }
       - { name: webmail, type: CNAME, value: "proxy02.kullgarden.se." }
+      - { name: kamera, type: CNAME, value: "proxy02.kullgarden.se." }
       - { name: mail, type: A, value: "192.168.192.114" }
       - { name: system01, type: A, value: "192.168.192.3" }
       - { name: system02, type: A, value: "192.168.192.4" }
