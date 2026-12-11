@@ -9,6 +9,9 @@ bind-interfaces
 
 # DHCP-inställningar
 dhcp-range={{ dnsmasq_dhcp_start }},{{ dnsmasq_dhcp_end }},{{ dnsmasq_netmask }},{{ dnsmasq_lease_time }}
+{% if dnsmasq_dhcp_reply_delay | int > 0 %}
+dhcp-reply-delay={{ dnsmasq_dhcp_reply_delay }}
+{% endif %}
 
 # Gemensamma DHCP-inställningar
 dhcp-option=option:router,{{ dnsmasq_gateway }}

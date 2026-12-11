@@ -266,3 +266,4 @@ ansible-playbook playbooks/nextcloud_aio.yml --limit nextcloud_aio
 ```
 
 See [dnsmasq and Nextcloud AIO](docs/dnsmasq-and-nextcloud-aio.md) for configuration examples, DHCP safety notes, Caddy/PHP-FPM usage and Nextcloud AIO setup.
+ansible-playbook playbooks/caddy.yml --limit caddy-01 --ask-become-pass

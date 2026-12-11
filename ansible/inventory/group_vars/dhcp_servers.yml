@@ -1,0 +1,157 @@
+---
+# Nätverksinställningar
+dnsmasq_interface: ens18
+dnsmasq_domain: kullgarden.se
+
+dnsmasq_subnet: 192.168.192.0
+dnsmasq_netmask: 255.255.255.0
+
+dnsmasq_gateway: 192.168.192.2
+
+dnsmasq_dns_servers:
+  - 192.168.192.3
+
+# DHCP-intervall
+dnsmasq_dhcp_start: 192.168.192.150
+dnsmasq_dhcp_end: 192.168.192.229
+
+# dnsmasq använder en lease-tid för intervallet.
+dnsmasq_lease_time: 30m
+
+# DHCP-reservationer
+dnsmasq_reservations:
+
+  # Servrar
+  - name: system01
+    mac: "8e:0d:87:cc:86:6a"
+    ip: 192.168.192.3
+
+  - name: system02
+    mac: "96:e8:9a:3a:30:5e"
+    ip: 192.168.192.4
+
+  - name: homeassistant
+    mac: "42:9f:90:a4:0d:d6"
+    ip: 192.168.192.101
+
+  - name: docker02
+    mac: "52:7a:4b:ef:06:f4"
+    ip: 192.168.192.102
+
+  - name: nc02
+    mac: "b6:4b:80:01:66:1c"
+    ip: 192.168.192.103
+
+  - name: jitso02
+    mac: "f2:d0:60:05:12:c1"
+    ip: 192.168.192.104
+
+  - name: k8s01
+    mac: "be:e5:f8:7d:8b:3d"
+    ip: 192.168.192.105
+
+  - name: k8s02
+    mac: "a6:d7:56:c1:15:9c"
+    ip: 192.168.192.106
+
+  - name: k8s03
+    mac: "7e:a8:2d:09:37:ad"
+    ip: 192.168.192.107
+
+  - name: nc01
+    mac: "46:c5:7b:4b:c9:d9"
+    ip: 192.168.192.108
+
+  - name: jitsi21
+    mac: "aa:d7:eb:34:0b:40"
+    ip: 192.168.192.109
+
+  - name: proxy2
+    mac: "36:80:b0:0a:8d:ea"
+    ip: 192.168.192.110
+
+  - name: homeassistant04
+    mac: "de:38:bc:ea:26:75"
+    ip: 192.168.192.111
+
+  - name: photoprism01
+    mac: "92:68:d4:7e:67:d3"
+    ip: 192.168.192.112
+
+  - name: mailcow01
+    mac: "06:06:05:65:7e:de"
+    ip: 192.168.192.114
+    lease_time: 2m
+
+  - name: proxy21
+    mac: "06:98:6d:14:7f:5e"
+    ip: 192.168.192.115
+    dns_servers:
+      - 8.8.8.8
+
+  - name: guacmole01
+    mac: "e6:ec:bf:8b:03:08"
+    ip: 192.168.192.116
+
+  - name: nctest01
+    mac: "66:5b:ed:a1:c3:25"
+    ip: 192.168.192.117
+
+  - name: ldap01
+    mac: "a6:f1:b6:14:bd:4d"
+    ip: 192.168.192.118
+
+  - name: video01
+    mac: "b4:96:91:0b:aa:67"
+    ip: 192.168.192.119
+
+  - name: www01
+    mac: "bc:24:11:a9:af:fc"
+    ip: 192.168.192.120
+
+  - name: questdb01
+    mac: "bc:24:11:56:58:f5"
+    ip: 192.168.192.121
+
+  # Shelly
+  - name: shellyplug01
+    mac: "80:64:6f:81:71:7f"
+    ip: 192.168.192.147
+
+  - name: shellyplug03
+    mac: "80:64:6f:82:63:18"
+    ip: 192.168.192.148
+
+  - name: shellyplug02
+    mac: "80:64:6f:81:38:b7"
+    ip: 192.168.192.149
+
+  # Övrig utrustning
+  - name: almatest02
+    mac: "bc:24:11:a1:db:0f"
+    ip: 192.168.192.98
+
+  - name: almatest01
+    mac: "bc:24:11:cb:d5:21"
+    ip: 192.168.192.99
+
+  - name: tools01
+    mac: "bc:24:11:31:86:05"
+    ip: 192.168.192.230
+
+  - name: grafana01
+    mac: "bc:24:11:cf:08:37"
+    ip: 192.168.192.231
+
+  - name: grafana02
+    mac: "bc:24:11:54:ef:47"
+    ip: 192.168.192.232
+
+  - name: kamera01
+    mac: "a8:31:62:41:c5:ff"
+    ip: 192.168.192.233
+
+  - name: frigate01
+    mac: "bc:24:11:fb:15:c5"
+    ip: 192.168.192.234
+

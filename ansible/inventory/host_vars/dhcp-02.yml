@@ -1,0 +1,5 @@
+---
+# Sekundär DHCP-server
+dnsmasq_dhcp_start: 192.168.192.200
+dnsmasq_dhcp_end: 192.168.192.229
+dnsmasq_dhcp_reply_delay: 1

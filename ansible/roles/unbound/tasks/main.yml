@@ -31,6 +31,10 @@
 
   notify: Starta om unbound
 
+- name: Visa aktuella DNS-zoner
+  ansible.builtin.debug:
+    var: unbound_zones
+
 - name: Unbound-konfiguration
   ansible.builtin.template:
     src: unbound.conf.j2
@@ -46,6 +50,13 @@
     chdir: "{{ docker_compose_dir }}/unbound"
   changed_when: false
   become_user: "{{ ansible_user }}"
+
+- name: Se till att Unbound är startad
+  ansible.builtin.command:
+    cmd: docker compose up -d
+    chdir: "{{ docker_compose_dir }}/unbound"
+  register: unbound_up
+  changed_when: "'Started' in unbound_up.stderr or 'Created' in unbound_up.stderr"
 
 - name: Bestäm test-zon ur zonlistan
   ansible.builtin.set_fact:

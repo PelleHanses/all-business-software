@@ -13,7 +13,7 @@ unbound_allowed_nets:
 unbound_zones:
   - name: kullgarden.se
     records:
-      - { name: proxy02, type: A, value: "192.168.192.3" }
+      - { name: proxy02, type: A, value: "192.168.192.115" }
       - { name: files, type: CNAME, value: "proxy02.kullgarden.se." }
       - { name: meet, type: CNAME, value: "proxy02.kullgarden.se." }
       - { name: office, type: CNAME, value: "proxy02.kullgarden.se." }
@@ -34,6 +34,7 @@ unbound_zones:
       - { name: webmail, type: CNAME, value: "proxy02.kullgarden.se." }
       - { name: mail, type: A, value: "192.168.192.114" }
       - { name: system01, type: A, value: "192.168.192.3" }
+      - { name: system02, type: A, value: "192.168.192.4" }
     mx: { priority: 10, host: "mail.kullgarden.se." }
 
   - name: kropp.website
